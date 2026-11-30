@@ -11,14 +11,21 @@ import java.sql.Connection;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 
 public final class QuestService {
   private final Database db;
+  private final Supplier<AiService> ai;
   private final FilesService files = new FilesService();
   private final List<Runnable> observers = new CopyOnWriteArrayList<>();
 
   public QuestService(Database db) {
+    this(db, AiService::new);
+  }
+
+  public QuestService(Database db, Supplier<AiService> ai) {
     this.db = db;
+    this.ai = Objects.requireNonNull(ai);
   }
 
   public void observe(Runnable listener) {
@@ -483,8 +490,7 @@ public final class QuestService {
     String error = null;
     try {
       extracted = new DocumentService().extract(Path.of(s.text("file_path")));
-      evaluation =
-          new AiService().evaluate(extracted, s.text("description"), s.text("rubric_json"));
+      evaluation = ai.get().evaluate(extracted, s.text("description"), s.text("rubric_json"));
     } catch (Exception e) {
       error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
     }

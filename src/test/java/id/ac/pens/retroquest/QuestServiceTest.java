@@ -495,6 +495,12 @@ class QuestServiceTest {
 
   @Test
   void aiFailureKeepsManualReviewAvailable() {
+    service =
+        new QuestService(
+            db,
+            () -> {
+              throw new IllegalStateException("Layanan uji tidak tersedia");
+            });
     long sub = service.submit(student, quest, file);
     String message = service.evaluate(student, sub);
     assertTrue(message.contains("tidak tersedia"));

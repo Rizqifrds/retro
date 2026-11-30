@@ -34,7 +34,7 @@ Validasi ini memakai daftar dosen lokal dan pemeriksaan format serta keunikan NI
 
 1. Daftar sebagai **Dosen / Game Master**, masuk, lalu **Buat kelas**.
 2. Bagikan kode guild kepada mahasiswa.
-3. **Materi → Unggah / tulis materi**: pilih PDF/DOCX, periksa teks, lalu tulis kartu belajar. Jika AI dikonfigurasi, tombol AI dapat menyusun draf kartu dan quest.
+3. **Materi → Unggah / tulis materi**: pilih PDF/DOCX, periksa teks, lalu klik **Susun draf dengan AI** untuk membuat kartu belajar, instruksi quest, dan rubrik. Tinjau hasilnya sebelum menyimpan atau menerbitkan.
 4. **Quest Board → Buat quest** atau **Tinjau draf**: lengkapi instruksi, tenggat, format berkas, EXP, dan rubrik dengan total bobot 100%.
 5. Centang pernyataan tinjauan untuk menerbitkan. Tanpa centang, quest tetap DRAFT dan tidak terlihat mahasiswa.
 6. **Verification Center**: baca berkas asli, pratinjau teks, rubrik, dan rekomendasi AI bila tersedia. Minta revisi dengan catatan atau tetapkan nilai 0–100 dan setujui.
@@ -63,10 +63,15 @@ Akun dibuat hanya ketika tombol demo dipilih. Data mencakup dua quest terbit, sa
 
 ## MySQL, AI, dan OCR
 
+AI lokal memakai Ollama dengan model `qwen2.5:3b`. Untuk penyiapan di komputer lain, jalankan `powershell -ExecutionPolicy Bypass -File scripts/setup-ai.ps1` satu kali. Skrip memasang runtime jika diperlukan, mengunduh model, dan menulis pengaturan AI pada source serta paket Windows yang tersedia. Unduhan runtime dan model memerlukan beberapa GB ruang penyimpanan. Setelah model tersedia, pemrosesan lokal dapat digunakan tanpa API key.
+
+Setelah masuk ke RetroQuest, klik **Periksa AI** untuk memeriksa server dan ketersediaan model. Server lokal otomatis dimulai ketika diperlukan. Dosen dapat menyusun draf lewat **Materi → Unggah / tulis materi → Susun draf dengan AI**. Pada **Verification Center**, buka pengumpulan yang menunggu tinjauan lalu klik **Minta rekomendasi AI (opsional)**. Hasil berisi usulan skor dan catatan. Dosen menetapkan nilai akhir.
+
 Salin `config.example.properties` menjadi `config.properties`, kemudian sesuaikan. Rahasia konfigurasi dikecualikan dari Git. Semua properti dapat diatur melalui environment dengan awalan `RETROQUEST_`, misalnya `RETROQUEST_AI_KEY`, `RETROQUEST_DB_URL`, dan `RETROQUEST_OCR_COMMAND`.
 
 - **Database default:** H2 persisten, tersedia langsung untuk demonstrasi. **MySQL:** buat database kosong terlebih dahulu; skema dibuat otomatis pada startup. Contoh JDBC dan akun ada di konfigurasi.
-- **AI:** isi endpoint lengkap layanan kompatibel Chat Completions, model, dan API key bila diperlukan. Aplikasi mengirim JSON dengan `messages` dan `response_format: json_object`. Dukungan format ini bergantung pada penyedia. Teks dokumen, instruksi, dan rubrik hanya dikirim ketika pengguna memilih fitur AI dan menyetujui dialog pengiriman. Konten keluaran selalu berupa draf/rekomendasi.
+- **AI lokal:** `ai.provider=ollama`, `ai.endpoint=http://127.0.0.1:11434/api/chat`, `ai.model=qwen2.5:3b`. Permintaan memakai API native Ollama dengan JSON Schema. Maksimal 36.000 karakter termasuk instruksi dan rubrik, dengan waktu tunggu hingga lima menit. Teks diproses pada server lokal setelah pengguna menyetujui dialog. Log server yang dimulai aplikasi tersimpan di `data/ai/ollama.log`.
+- **AI API:** penyedia kompatibel Chat Completions tetap didukung melalui `ai.provider=openai`, endpoint lengkap, model, dan API key penyedia. Permintaan memakai `response_format: json_object`. Konfigurasi lama dengan endpoint yang terisi tetap dikenali sebagai API ketika `ai.provider` belum ditentukan.
 - **OCR:** pasang Tesseract secara terpisah, lalu isi path executable dan bahasa yang terpasang. PDF tanpa teks dirender per halaman untuk OCR. Gambar PNG/JPG/JPEG juga didukung. Maksimal 40 halaman untuk PDF OCR, timeout 60 detik per halaman.
 - **Berkas tugas:** PDF, DOCX, Java, TXT, PNG, JPG, JPEG sesuai format quest. Kode Java dibaca sebagai teks; tidak dikompilasi atau dijalankan oleh aplikasi.
 - **Jika layanan gagal:** pesan kegagalan evaluasi disimpan; tugas tetap dapat diperiksa dan dinilai manual.
@@ -99,3 +104,5 @@ Password di-hash dengan PBKDF2-HMAC-SHA256, salt acak, dan 210.000 iterasi. Apli
 ## Rujukan implementasi
 
 Integrasi Maven/JavaFX mengikuti [dokumentasi resmi OpenJFX](https://openjfx.io/openjfx-docs/maven). Pembacaan PDF menggunakan API `Loader` sesuai [panduan PDFBox 3](https://pdfbox.apache.org/3.0/migration.html). Proposal PDF di folder utama menjadi acuan kebutuhan; dokumen sumber tidak diubah.
+
+Integrasi AI lokal mengikuti [API Ollama](https://docs.ollama.com/api/chat) dan [panduan Windows Ollama](https://docs.ollama.com/windows).

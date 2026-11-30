@@ -436,6 +436,20 @@ public final class MainController {
             rooms,
             spacer(),
             button(
+                "Periksa AI",
+                "secondary",
+                () ->
+                    async(
+                        "Memeriksa AI",
+                        () -> new AiService().checkConnection(),
+                        message -> {
+                          var information =
+                              new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK);
+                          information.initOwner(stage);
+                          information.setHeaderText("Koneksi AI");
+                          information.showAndWait();
+                        })),
+            button(
                 user.isLecturer() ? "+ Buat kelas" : "+ Gabung kelas",
                 "primary",
                 this::roomDialog));
